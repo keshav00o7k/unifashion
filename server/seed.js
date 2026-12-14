@@ -35,6 +35,7 @@ const WOMEN_TOPWEAR_NAMES = [
   'Slanted Shoulder Rib Top',
   'Fluted Sleeve Studio Blouse',
   'Tailored Crepe Peplum Top',
+  'Velvet Draped Studio Blouse',
 ];
 
 const WOMEN_LOWERWEAR_NAMES = [
