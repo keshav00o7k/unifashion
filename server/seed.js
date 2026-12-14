@@ -36,6 +36,21 @@ const WOMEN_TOPWEAR_NAMES = [
   'Fluted Sleeve Studio Blouse',
   'Tailored Crepe Peplum Top',
   'Velvet Draped Studio Blouse',
+  'Silk Georgette Ruched Blouse',
+  'Champagne Satin Bias Top',
+  'Sculpted Puff-Sleeve Poplin Top',
+  'Minimalist Boat-Neck Knit Top',
+  'Ivory Asymmetric Drape Tunic',
+  'Obsidian Lace-Inset Shirt',
+  'Atelier Ribbed Off-Shoulder Top',
+  'Milanese Tie-Waist Wrap Blouse',
+  'Sovereign Organza Collar Top',
+  'Classic Pleated Chiffon Top',
+  'Espresso Belted Linen Blouse',
+  'Modernist High-Neck Satin Top',
+  'Vanguard Pintuck Studio Shirt',
+  'Heritage Crochet-Trim Blouse',
+  'Bespoke Metallic Thread Top',
 ];
 
 const MEN_TOPWEAR_NAMES = [
@@ -54,6 +69,17 @@ const MEN_TOPWEAR_NAMES = [
   'Bespoke Textured Jacquard Polo',
   'Classic Pima Cotton Crewneck',
   'Drape Silk-Blend Evening Shirt',
+  'Structured Cuban-Collar Resort Shirt',
+  'Atelier Mercerized Mock-Neck Tee',
+  'Minimalist Heavyweight Boxy Tee',
+  'Sovereign Textured Knit Overshirt',
+  'Obsidian Jacquard Camp Shirt',
+  'Milanese Fine-Gauge Polo',
+  'Heritage Brushed Twill Shirt',
+  'Vanguard Drop-Shoulder Crew Tee',
+  'Studio Mandarin Linen Shirt',
+  'Bespoke Ribbed Quarter-Zip Top',
+  'Noir Tailored Slim Dress Shirt',
 ];
 
 const MEN_LOWERWEAR_NAMES = [
