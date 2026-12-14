@@ -2,10 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   QrCode,
-  ShieldAlert,
   ShieldCheck,
   Clock,
-  Upload,
   ArrowRight,
   ArrowLeft,
   CreditCard,
@@ -38,7 +36,6 @@ export default function CheckoutPage() {
     landmark: '',
     upiTransactionId: '',
   });
-  const [proofFile, setProofFile] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [submittedOrder, setSubmittedOrder] = useState(null);
@@ -132,9 +129,6 @@ export default function CheckoutPage() {
           }))
         )
       );
-      if (proofFile) {
-        fd.append('paymentProof', proofFile);
-      }
 
       const res = await fetch('/api/orders', {
         method: 'POST',
@@ -670,31 +664,6 @@ export default function CheckoutPage() {
                     placeholder="e.g. 434912345678"
                     className="w-full px-3.5 py-2.5 text-sm font-mono border border-[#D8D2C7] bg-[#FAF9F6] outline-none focus:border-[#111111]"
                   />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] uppercase tracking-wider text-[#5A5854] mb-1.5">
-                    Payment Screenshot (Optional)
-                  </label>
-                  <label className="flex items-center gap-2 px-3.5 py-2 border border-dashed border-[#C8C1B4] bg-[#FAF9F6] text-xs text-[#5A5854] cursor-pointer hover:border-[#111111]">
-                    <Upload size={14} />
-                    <span className="truncate">
-                      {proofFile ? proofFile.name : 'Attach UPI receipt image (optional)'}
-                    </span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => setProofFile(e.target.files?.[0] || null)}
-                      className="hidden"
-                    />
-                  </label>
-                </div>
-
-                <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 p-2.5 text-[11px] text-amber-950 leading-relaxed">
-                  <ShieldAlert size={15} className="shrink-0 mt-0.5 text-amber-800" />
-                  <span>
-                    Uploading a screenshot or submitting a UTR does <strong>not</strong> auto-confirm your order. Order is confirmed only after genuine verification.
-                  </span>
                 </div>
 
                 {error && (
