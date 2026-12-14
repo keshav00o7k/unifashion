@@ -166,9 +166,9 @@ function hydrateProducts(productRows) {
 function getStoreSettings() {
   const rows = db.prepare('SELECT key, value FROM store_settings').all();
   const settings = {
-    upi_id: 'wearnova@upi',
+    upi_id: 'divyadav@fam',
     merchant_name: 'WearNova Fashion',
-    upi_qr_url: '/uploads/qr/wearnova-upi-qr.png',
+    upi_qr_url: '/uploads/qr/wearnova-upi-qr.jpeg',
   };
   for (const row of rows) {
     settings[row.key] = row.value;

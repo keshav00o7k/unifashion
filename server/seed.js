@@ -344,7 +344,7 @@ async function seedDatabase() {
     INSERT INTO store_settings (key, value) VALUES (?, ?)
     ON CONFLICT(key) DO NOTHING
   `);
-  upsertSetting.run('upi_id', 'wearnova@upi');
+  upsertSetting.run('upi_id', 'divyadav@fam');
   upsertSetting.run('merchant_name', 'WearNova Fashion');
   upsertSetting.run('upi_qr_url', qrUrl);
 
