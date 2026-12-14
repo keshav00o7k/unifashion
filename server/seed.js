@@ -11,7 +11,7 @@ const COLLECTIONS = [
     category: 'Tops & Blouses',
     relPath: ['women', 'topwaer', 'top'],
     skuPrefix: 'WN-W-TOP',
-    prices: [499, 599, 699],
+    prices: [249, 299, 349],
     fabric: 'Mulberry Silk & Organic Cotton',
     names: [
       'Atelier Silk Draped Blouse',
@@ -145,7 +145,7 @@ const COLLECTIONS = [
     category: 'Shirts',
     relPath: ['mens', 'topwear', 'shirts'],
     skuPrefix: 'WN-M-SHT',
-    prices: [499, 599, 699],
+    prices: [399, 499],
     fabric: '100% Egyptian Cotton & Linen',
     names: [
       'Atelier Crisp Poplin Dress Shirt',
