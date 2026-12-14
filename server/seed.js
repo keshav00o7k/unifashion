@@ -5,114 +5,173 @@ const { db } = require('./db');
 const { hashPassword } = require('./auth');
 const { PRODUCT_UPLOAD_DIR, QR_UPLOAD_DIR } = require('./upload');
 
-const WOMEN_TOPWEAR_NAMES = [
-  'Atelier Silk Draped Blouse',
-  'Milanese Satin Cowl Top',
-  'Ivory Poplin Tie-Neck Shirt',
-  'Obsidian Ribbed Knit Top',
-  'Sculpted Corset Peplum Top',
-  'Sovereign Organza Sleeve Blouse',
-  'Minimalist Square-Neck Top',
-  'Cashmere-Blend Mock-Neck Top',
-  'Vanguard Asymmetric Wrap Top',
-  'Heritage Pleated Satin Camisole',
-  'Luxe Ruched Jersey Top',
-  'Monolith Halter Neck Blouse',
-  'Noir Velvet Evening Top',
-  'Classic Mandarin Collar Tunic',
-  'Studio Cropped Poplin Shirt',
-  'Bespoke Embroidered Linen Top',
-  'Drape Chiffon Bell-Sleeve Top',
-  'Textured Boucle Crop Top',
-  'Modernist Twist-Front Top',
-  'Signature Lace-Trim Blouse',
-  'Alabaster Satin Bow Top',
-  'Espresso Ribbed Bodysuit',
-  'Olive Relaxed Resort Shirt',
-  'Camel Structured Vest Top',
-  'Midnight Silk Kimono Top',
-  'Pearl-Buttoned Knit Cardigan',
-  'Slanted Shoulder Rib Top',
-  'Fluted Sleeve Studio Blouse',
-  'Tailored Crepe Peplum Top',
-  'Velvet Draped Studio Blouse',
-  'Silk Georgette Ruched Blouse',
-  'Champagne Satin Bias Top',
-  'Sculpted Puff-Sleeve Poplin Top',
-  'Minimalist Boat-Neck Knit Top',
-  'Ivory Asymmetric Drape Tunic',
-  'Obsidian Lace-Inset Shirt',
-  'Atelier Ribbed Off-Shoulder Top',
-  'Milanese Tie-Waist Wrap Blouse',
-  'Sovereign Organza Collar Top',
-  'Classic Pleated Chiffon Top',
-  'Espresso Belted Linen Blouse',
-  'Modernist High-Neck Satin Top',
-  'Vanguard Pintuck Studio Shirt',
-  'Heritage Crochet-Trim Blouse',
-  'Bespoke Metallic Thread Top',
-];
-
-const MEN_TOPWEAR_NAMES = [
-  'Atelier Heavyweight Oversized Tee',
-  'Milanese Mandarin Collar Shirt',
-  'Sovereign Mercerized Knit Polo',
-  'Obsidian Structured Twill Overshirt',
-  'Crisp Poplin Tailored Dress Shirt',
-  'Minimalist Supima Mock-Neck Tee',
-  'Heritage Oxford Button-Down Shirt',
-  'Studio Relaxed Drop-Shoulder Tee',
-  'Linen Resort Camp-Collar Shirt',
-  'Vanguard Waffle-Knit Pullover',
-  'Monolith Ribbed Henley Tee',
-  'Noir Brushed Flannel Overshirt',
-  'Bespoke Textured Jacquard Polo',
-  'Classic Pima Cotton Crewneck',
-  'Drape Silk-Blend Evening Shirt',
-  'Structured Cuban-Collar Resort Shirt',
-  'Atelier Mercerized Mock-Neck Tee',
-  'Minimalist Heavyweight Boxy Tee',
-  'Sovereign Textured Knit Overshirt',
-  'Obsidian Jacquard Camp Shirt',
-  'Milanese Fine-Gauge Polo',
-  'Heritage Brushed Twill Shirt',
-  'Vanguard Drop-Shoulder Crew Tee',
-  'Studio Mandarin Linen Shirt',
-  'Bespoke Ribbed Quarter-Zip Top',
-  'Noir Tailored Slim Dress Shirt',
-];
-
-const MEN_LOWERWEAR_NAMES = [
-  'Tailored Pleated Chino Trouser',
-  'Structured Tapered Studio Pant',
-  'Minimalist Wide-Leg Wool Trouser',
-  'Sovereign Relaxed Linen Pant',
-  'Obsidian Selvedge Straight Jean',
-  'Heritage Double-Pleat Formal Slack',
-  'Vanguard Structured Cargo Trouser',
-  'Studio Cropped Ankle Chino',
-  'Classic Washed Indigo Denim',
-  'Bespoke Drawstring Lounge Trouser',
-];
-
-const WOMEN_LOWERWEAR_NAMES = [
-  'Tailored High-Waist Wide Trouser',
-  'Pleated Fluid Palazzo Pant',
-  'Structured Flare Studio Trouser',
-  'Minimalist Cigarette Ankle Pant',
-  'Belted Paperbag Linen Trouser',
-  'Sovereign Crepe Culotte',
-  'Obsidian Straight-Leg Trouser',
-  'Heritage Double-Pleat Slack',
-  'Ivory Relaxed Drawstring Pant',
-  'Vanguard Cargo Tailored Pant',
-  'Satin Trim Evening Trouser',
-  'Classic High-Rise Bootcut Pant',
-  'Milanese Cropped Tailored Pant',
-  'Bespoke Wide-Leg Chino',
-  'Drape Split-Hem Lounge Pant',
-  'Textured Ribbed Flare Trouser',
-  'Studio Tapered Formal Pant',
+const COLLECTIONS = [
+  {
+    gender: 'Women',
+    category: 'Tops & Blouses',
+    relPath: ['women', 'topwaer', 'top'],
+    skuPrefix: 'WN-W-TOP',
+    prices: [499, 599, 699],
+    fabric: 'Mulberry Silk & Organic Cotton',
+    names: [
+      'Atelier Silk Draped Blouse',
+      'Milanese Satin Cowl Top',
+      'Ivory Poplin Tie-Neck Shirt',
+      'Obsidian Ribbed Knit Top',
+      'Sculpted Corset Peplum Top',
+      'Sovereign Organza Sleeve Blouse',
+      'Minimalist Square-Neck Top',
+      'Vanguard Asymmetric Wrap Top',
+      'Heritage Pleated Satin Camisole',
+      'Luxe Ruched Jersey Top',
+      'Monolith Halter Neck Blouse',
+      'Studio Cropped Poplin Shirt',
+      'Drape Chiffon Bell-Sleeve Top',
+      'Modernist Twist-Front Top',
+      'Alabaster Satin Bow Top',
+      'Fluted Sleeve Studio Blouse',
+    ],
+  },
+  {
+    gender: 'Women',
+    category: 'Winterwear',
+    relPath: ['women', 'topwaer', 'winter'],
+    skuPrefix: 'WN-W-WIN',
+    prices: [499, 599, 699],
+    fabric: 'Merino Wool & Cashmere Blend',
+    names: [
+      'Cashmere-Blend Mock-Neck Sweater',
+      'Noir Velvet Evening Pullover',
+      'Pearl-Buttoned Knit Cardigan',
+      'Textured Boucle Winter Top',
+      'Atelier Ribbed Turtleneck Knit',
+      'Milanese Cropped Wool Sweater',
+      'Sovereign Cable-Knit Jumper',
+      'Ivory Soft-Touch Winter Knit',
+      'Obsidian Draped Wool Cardigan',
+      'Heritage High-Neck Merino Top',
+      'Vanguard Oversized Knit Pullover',
+      'Studio Longline Duster Cardigan',
+      'Classic Fine-Gauge Wool Sweater',
+      'BespokeMohair-Blend Crewneck',
+      'Alabaster Thermal Knit Top',
+      'Espresso Ribbed Winter Pullover',
+      'Midnight Quilted Studio Jacket',
+      'Camel Tailored Fleece Top',
+      'Olive Soft-Knit Winter Blouse',
+      'Minimalist Wrap Winter Cardigan',
+      'Sculpted Funnel-Neck Sweater',
+      'Luxe Velvet-Trim Winter Top',
+      'Modernist Asymmetric Wool Knit',
+    ],
+  },
+  {
+    gender: 'Women',
+    category: 'Co-ord & Combos',
+    relPath: ['women', 'topwaer', 'combos'],
+    skuPrefix: 'WN-W-CMB',
+    prices: [499, 599, 699],
+    fabric: 'Tailored Linen & Satin Blend',
+    names: [
+      'Atelier Tailored Co-ord Set',
+      'Milanese Satin Two-Piece Combo',
+      'Ivory Linen Resort Co-ord',
+      'Obsidian Ribbed Lounge Set',
+      'Sovereign Vest & Trouser Combo',
+      'Minimalist Poplin Two-Piece Set',
+      'Heritage Knit Midi Co-ord',
+      'Studio Crepe Jacket & Pant Set',
+      'Vanguard Draped Evening Combo',
+    ],
+  },
+  {
+    gender: 'Women',
+    category: 'Jeans & Bottoms',
+    relPath: ['women', 'lowerwaer'],
+    skuPrefix: 'WN-W-JNS',
+    prices: [499, 599],
+    fabric: 'Stretch Denim & Structured Twill',
+    names: [
+      'Tailored High-Waist Wide Jean',
+      'Pleated Fluid Palazzo Trouser',
+      'Structured Flare Studio Jean',
+      'Minimalist Cigarette Ankle Pant',
+      'Belted High-Rise Straight Jean',
+      'Sovereign Wide-Leg Denim',
+      'Obsidian Relaxed Fit Jean',
+      'Heritage Double-Pleat Trouser',
+      'Ivory Straight-Cut Chino',
+      'Vanguard Cargo Tailored Jean',
+      'Classic High-Rise Bootcut Jean',
+      'Studio Tapered Formal Trouser',
+    ],
+  },
+  {
+    gender: 'Men',
+    category: 'Hoodies',
+    relPath: ['mens', 'topwear', 'hoodies'],
+    skuPrefix: 'WN-M-HOD',
+    prices: [499, 599, 699],
+    fabric: '380GSM Heavyweight French Terry',
+    names: [
+      'Atelier Heavyweight Boxy Hoodie',
+      'Obsidian Drop-Shoulder Hoodie',
+      'Milanese Minimalist Fleece Hoodie',
+      'Sovereign Zip-Up Studio Hoodie',
+      'Heritage Washed Cotton Hoodie',
+      'Vanguard Oversized Street Hoodie',
+      'Noir Structured Pullover Hoodie',
+      'Studio Graphic Atelier Hoodie',
+      'Classic Kangaroo-Pocket Hoodie',
+      'Bespoke Ribbed-Cuff Hoodie',
+      'Alabaster Heavy Terry Hoodie',
+      'Espresso Relaxed Fit Hoodie',
+      'Olive Utility Fleece Hoodie',
+      'Midnight Brushed Cotton Hoodie',
+    ],
+  },
+  {
+    gender: 'Men',
+    category: 'Sweatshirts',
+    relPath: ['mens', 'topwear', 'sweatshirts'],
+    skuPrefix: 'WN-M-SWT',
+    prices: [499, 599, 699],
+    fabric: '320GSM Loopback Organic Cotton',
+    names: [
+      'Atelier Crewneck Sweatshirt',
+      'Minimalist Ribbed Quarter-Zip',
+      'Sovereign Waffle-Knit Sweatshirt',
+      'Obsidian Mock-Neck Sweatshirt',
+      'Heritage Raglan Sleeve Sweatshirt',
+      'Vanguard Drop-Shoulder Crew',
+      'Studio Heavyweight Fleece Pullover',
+      'Classic Pima Cotton Sweatshirt',
+      'Milanese Textured Knit Sweatshirt',
+      'Noir Brushed Terry Sweatshirt',
+      'Camel Relaxed Studio Sweatshirt',
+      'Slate Structured Collar Sweatshirt',
+    ],
+  },
+  {
+    gender: 'Men',
+    category: 'Jeans & Bottoms',
+    relPath: ['mens', 'lowerwear'],
+    skuPrefix: 'WN-M-JNS',
+    prices: [499, 599],
+    fabric: 'Selvedge Denim & Stretch Twill',
+    names: [
+      'Obsidian Selvedge Straight Jean',
+      'Tailored Pleated Chino Trouser',
+      'Structured Tapered Studio Jean',
+      'Classic Washed Indigo Denim',
+      'Vanguard Structured Cargo Jean',
+      'Minimalist Wide-Leg Trouser',
+      'Heritage Double-Pleat Slack',
+      'Sovereign Relaxed Fit Denim',
+      'Studio Cropped Ankle Chino',
+      'Bespoke Stretch Tapered Jean',
+    ],
+  },
 ];
 
 const COLORS = ['Obsidian', 'Alabaster', 'Camel', 'Ivory', 'Espresso', 'Olive', 'Slate', 'Midnight'];
@@ -156,31 +215,16 @@ async function seedDatabase() {
   upsertSetting.run('merchant_name', 'WearNova Fashion');
   upsertSetting.run('upi_qr_url', qrUrl);
 
-  // 3. Seed Women's Topwear (499/599/699) & Lowerwear (499/599) ONLY if DB has 0 products
+  // 3. Seed Men & Women category collections ONLY if DB has 0 products
   const prodCount = db.prepare('SELECT COUNT(*) as c FROM products').get().c;
   if (prodCount > 0) {
     console.log(`Database already has ${prodCount} products. Skipping product seed.`);
     return;
   }
 
-  const topDir = path.join(PRODUCT_UPLOAD_DIR, 'women', 'topwaer');
-  const lowDir = path.join(PRODUCT_UPLOAD_DIR, 'women', 'lowerwaer');
-
-  const topFiles = fs.existsSync(topDir)
-    ? fs.readdirSync(topDir).filter((f) => /\.(jpe?g|png|webp|avif)$/i.test(f)).sort()
-    : [];
-  const lowFiles = fs.existsSync(lowDir)
-    ? fs.readdirSync(lowDir).filter((f) => /\.(jpe?g|png|webp|avif)$/i.test(f)).sort()
-    : [];
-
-  if (topFiles.length === 0 && lowFiles.length === 0) {
-    console.log('No women product images found to seed.');
-    return;
-  }
-
   const insertProduct = db.prepare(`
     INSERT INTO products (sku, name, gender, category, price, original_price, description, fabric, color, featured, active)
-    VALUES (?, ?, 'Women', ?, ?, NULL, ?, ?, ?, ?, 1)
+    VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, 1)
   `);
   const insertImage = db.prepare(`
     INSERT INTO product_images (product_id, image_url, is_primary, sort_order)
@@ -191,86 +235,48 @@ async function seedDatabase() {
     VALUES (?, ?, ?)
   `);
 
-  const topPrices = [499, 599, 699];
-  const lowPrices = [499, 599];
   const sizes = ['S', 'M', 'L', 'XL', 'XXL'];
+  let totalSeeded = 0;
 
   db.exec('BEGIN');
   try {
-    topFiles.forEach((file, idx) => {
-      const name = WOMEN_TOPWEAR_NAMES[idx % WOMEN_TOPWEAR_NAMES.length];
-      const sku = `WN-W-TOP-${String(idx + 1).padStart(3, '0')}`;
-      const price = topPrices[idx % topPrices.length];
-      const color = COLORS[idx % COLORS.length];
-      const featured = idx < 8 ? 1 : 0;
-      const description = `${name} from WearNova's Women's Topwear collection. Tailored for effortless everyday elegance and all-season comfort.`;
+    for (const col of COLLECTIONS) {
+      const dir = path.join(PRODUCT_UPLOAD_DIR, ...col.relPath);
+      if (!fs.existsSync(dir)) continue;
+      const files = fs
+        .readdirSync(dir)
+        .filter((f) => /\.(jpe?g|png|webp|avif)$/i.test(f))
+        .sort();
 
-      const res = insertProduct.run(sku, name, 'Topwear', price, description, 'Premium Cotton & Silk Blend', color, featured);
-      const productId = Number(res.lastInsertRowid);
-      insertImage.run(productId, `/uploads/products/women/topwaer/${file}`);
-      sizes.forEach((s, sIdx) => insertSize.run(productId, s, 10 + ((idx + sIdx) % 10)));
-    });
+      files.forEach((file, idx) => {
+        const name = col.names[idx % col.names.length];
+        const sku = `${col.skuPrefix}-${String(idx + 1).padStart(3, '0')}`;
+        const price = col.prices[idx % col.prices.length];
+        const color = COLORS[idx % COLORS.length];
+        const featured = idx < 3 ? 1 : 0;
+        const description = `${name} from WearNova's ${col.gender}'s ${col.category} collection. Crafted in ${col.fabric.toLowerCase()} for refined everyday comfort and enduring structure.`;
 
-    lowFiles.forEach((file, idx) => {
-      const name = WOMEN_LOWERWEAR_NAMES[idx % WOMEN_LOWERWEAR_NAMES.length];
-      const sku = `WN-W-LOW-${String(idx + 1).padStart(3, '0')}`;
-      const price = lowPrices[idx % lowPrices.length];
-      const color = COLORS[(idx + 2) % COLORS.length];
-      const featured = idx < 4 ? 1 : 0;
-      const description = `${name} from WearNova's Women's Lowerwear collection. Designed with a flattering high-rise silhouette and breathable drape.`;
-
-      const res = insertProduct.run(sku, name, 'Lowerwear', price, description, 'Structured Crepe & Cotton Twill', color, featured);
-      const productId = Number(res.lastInsertRowid);
-      insertImage.run(productId, `/uploads/products/women/lowerwaer/${file}`);
-      sizes.forEach((s, sIdx) => insertSize.run(productId, s, 10 + ((idx + sIdx) % 10)));
-    });
-
-    const menTopDir = path.join(PRODUCT_UPLOAD_DIR, 'mens', 'topwear');
-    const menLowDir = path.join(PRODUCT_UPLOAD_DIR, 'mens', 'lowerwear');
-    const menTopFiles = fs.existsSync(menTopDir)
-      ? fs.readdirSync(menTopDir).filter((f) => /\.(jpe?g|png|webp|avif)$/i.test(f)).sort()
-      : [];
-    const menLowFiles = fs.existsSync(menLowDir)
-      ? fs.readdirSync(menLowDir).filter((f) => /\.(jpe?g|png|webp|avif)$/i.test(f)).sort()
-      : [];
-
-    const insertMenProduct = db.prepare(`
-      INSERT INTO products (sku, name, gender, category, price, original_price, description, fabric, color, featured, active)
-      VALUES (?, ?, 'Men', ?, ?, NULL, ?, ?, ?, ?, 1)
-    `);
-
-    menTopFiles.forEach((file, idx) => {
-      const name = MEN_TOPWEAR_NAMES[idx % MEN_TOPWEAR_NAMES.length];
-      const sku = `WN-M-TOP-${String(idx + 1).padStart(3, '0')}`;
-      const price = topPrices[idx % topPrices.length];
-      const color = COLORS[idx % COLORS.length];
-      const featured = idx < 6 ? 1 : 0;
-      const description = `Crafted for modern tailoring, the ${name} elevates WearNova's Men's Topwear edit with breathable structure, reinforced seams, and an effortless all-day drape.`;
-
-      const res = insertMenProduct.run(sku, name, 'Topwear', price, description, '280GSM Organic Cotton & Twill', color, featured);
-      const productId = Number(res.lastInsertRowid);
-      insertImage.run(productId, `/uploads/products/mens/topwear/${file}`);
-      sizes.forEach((s, sIdx) => insertSize.run(productId, s, 10 + ((idx + sIdx) % 10)));
-    });
-
-    menLowFiles.forEach((file, idx) => {
-      const name = MEN_LOWERWEAR_NAMES[idx % MEN_LOWERWEAR_NAMES.length];
-      const sku = `WN-M-LOW-${String(idx + 1).padStart(3, '0')}`;
-      const price = lowPrices[idx % lowPrices.length];
-      const color = COLORS[(idx + 3) % COLORS.length];
-      const featured = idx < 4 ? 1 : 0;
-      const description = `Engineered for sharp everyday comfort, the ${name} from WearNova's Men's Lowerwear line pairs a clean tailored cut with durable all-season fabric.`;
-
-      const res = insertMenProduct.run(sku, name, 'Lowerwear', price, description, 'Stretch Cotton Twill & Denim', color, featured);
-      const productId = Number(res.lastInsertRowid);
-      insertImage.run(productId, `/uploads/products/mens/lowerwear/${file}`);
-      sizes.forEach((s, sIdx) => insertSize.run(productId, s, 10 + ((idx + sIdx) % 10)));
-    });
+        const res = insertProduct.run(
+          sku,
+          name,
+          col.gender,
+          col.category,
+          price,
+          description,
+          col.fabric,
+          color,
+          featured
+        );
+        const productId = Number(res.lastInsertRowid);
+        const urlPath = `/uploads/products/${col.relPath.join('/')}/${file}`;
+        insertImage.run(productId, urlPath);
+        sizes.forEach((s, sIdx) => insertSize.run(productId, s, 10 + ((idx + sIdx) % 10)));
+        totalSeeded++;
+      });
+    }
 
     db.exec('COMMIT');
-    console.log(
-      `Seeded Women (${topFiles.length} Topwear, ${lowFiles.length} Lowerwear) & Men (${menTopFiles.length} Topwear, ${menLowFiles.length} Lowerwear).`
-    );
+    console.log(`Seeded ${totalSeeded} products across Men & Women categories.`);
   } catch (err) {
     db.exec('ROLLBACK');
     throw err;
