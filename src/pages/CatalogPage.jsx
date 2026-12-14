@@ -9,12 +9,10 @@ const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
 export default function CatalogPage({ fixedGender = '' }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
   const [pagination, setPagination] = useState({ total: 0, page: 1, totalPages: 1 });
   const [loading, setLoading] = useState(true);
 
   const [gender, setGender] = useState(fixedGender || searchParams.get('gender') || '');
-  const [category, setCategory] = useState(searchParams.get('category') || '');
   const [size, setSize] = useState(searchParams.get('size') || '');
   const [sort, setSort] = useState(searchParams.get('sort') || 'newest');
   const [search, setSearch] = useState(searchParams.get('search') || '');
@@ -32,18 +30,10 @@ export default function CatalogPage({ fixedGender = '' }) {
   }, [searchParams]);
 
   useEffect(() => {
-    const q = gender ? `?gender=${encodeURIComponent(gender)}` : '';
-    apiFetch(`/api/products/categories${q}`)
-      .then((res) => setCategories(res.categories || []))
-      .catch(() => {});
-  }, [gender]);
-
-  useEffect(() => {
     let active = true;
     setLoading(true);
     const params = new URLSearchParams();
     if (gender) params.set('gender', gender);
-    if (category) params.set('category', category);
     if (size) params.set('size', size);
     if (search.trim()) params.set('search', search.trim());
     params.set('sort', sort);
@@ -62,11 +52,10 @@ export default function CatalogPage({ fixedGender = '' }) {
     return () => {
       active = false;
     };
-  }, [gender, category, size, search, sort, page]);
+  }, [gender, size, search, sort, page]);
 
   const resetFilters = () => {
     if (!fixedGender) setGender('');
-    setCategory('');
     setSize('');
     setSearch('');
     setSort('newest');
@@ -134,7 +123,6 @@ export default function CatalogPage({ fixedGender = '' }) {
             value={gender}
             onChange={(e) => {
               setGender(e.target.value);
-              setCategory('');
               setPage(1);
             }}
             className="px-3 py-1.5 text-xs bg-white border border-[#D8D2C7] outline-none"
@@ -144,22 +132,6 @@ export default function CatalogPage({ fixedGender = '' }) {
             <option value="Women">Women</option>
           </select>
         )}
-
-        <select
-          value={category}
-          onChange={(e) => {
-            setCategory(e.target.value);
-            setPage(1);
-          }}
-          className="px-3 py-1.5 text-xs bg-white border border-[#D8D2C7] outline-none"
-        >
-          <option value="">All Categories</option>
-          {categories.map((cat) => (
-            <option key={cat} value={cat}>
-              {cat}
-            </option>
-          ))}
-        </select>
 
         <div className="flex items-center gap-1">
           {SIZES.map((s) => (
@@ -180,7 +152,7 @@ export default function CatalogPage({ fixedGender = '' }) {
           ))}
         </div>
 
-        {(category || size || search || (!fixedGender && gender)) && (
+        {(size || search || (!fixedGender && gender)) && (
           <button
             onClick={resetFilters}
             className="inline-flex items-center gap-1 text-xs text-[#7A613E] hover:text-[#111111] ml-auto"
