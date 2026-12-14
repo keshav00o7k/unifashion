@@ -21,16 +21,14 @@ export default function CatalogPage({ fixedGender = '' }) {
   const [page, setPage] = useState(1);
 
   useEffect(() => {
-    setGender(fixedGender || searchParams.get('gender') || '');
-    setCategory('');
-    setPage(1);
-  }, [fixedGender]);
-
-  useEffect(() => {
+    const g = fixedGender || searchParams.get('gender') || '';
+    const c = searchParams.get('category') || '';
     const s = searchParams.get('search') || '';
+    setGender(g);
+    setCategory(c);
     setSearch(s);
     setPage(1);
-  }, [searchParams]);
+  }, [fixedGender, searchParams]);
 
   useEffect(() => {
     const q = gender ? `?gender=${encodeURIComponent(gender)}` : '';

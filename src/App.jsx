@@ -6,6 +6,7 @@ import CartDrawer from './components/CartDrawer';
 import Footer from './components/Footer';
 import HomePage from './pages/HomePage';
 import CatalogPage from './pages/CatalogPage';
+import GenderCategoriesPage from './pages/GenderCategoriesPage';
 import ProductDetailPage from './pages/ProductDetailPage';
 import CheckoutPage from './pages/CheckoutPage';
 import OrderStatusPage from './pages/OrderStatusPage';
@@ -23,8 +24,8 @@ export default function App() {
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/shop" element={<CatalogPage />} />
-              <Route path="/men" element={<CatalogPage fixedGender="Men" />} />
-              <Route path="/women" element={<CatalogPage fixedGender="Women" />} />
+              <Route path="/men" element={<GenderCategoriesPage gender="Men" />} />
+              <Route path="/women" element={<GenderCategoriesPage gender="Women" />} />
               <Route path="/product/:id" element={<ProductDetailPage />} />
               <Route path="/checkout" element={<CheckoutPage />} />
               <Route path="/order-status" element={<OrderStatusPage />} />
