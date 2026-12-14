@@ -38,6 +38,37 @@ const WOMEN_TOPWEAR_NAMES = [
   'Velvet Draped Studio Blouse',
 ];
 
+const MEN_TOPWEAR_NAMES = [
+  'Atelier Heavyweight Oversized Tee',
+  'Milanese Mandarin Collar Shirt',
+  'Sovereign Mercerized Knit Polo',
+  'Obsidian Structured Twill Overshirt',
+  'Crisp Poplin Tailored Dress Shirt',
+  'Minimalist Supima Mock-Neck Tee',
+  'Heritage Oxford Button-Down Shirt',
+  'Studio Relaxed Drop-Shoulder Tee',
+  'Linen Resort Camp-Collar Shirt',
+  'Vanguard Waffle-Knit Pullover',
+  'Monolith Ribbed Henley Tee',
+  'Noir Brushed Flannel Overshirt',
+  'Bespoke Textured Jacquard Polo',
+  'Classic Pima Cotton Crewneck',
+  'Drape Silk-Blend Evening Shirt',
+];
+
+const MEN_LOWERWEAR_NAMES = [
+  'Tailored Pleated Chino Trouser',
+  'Structured Tapered Studio Pant',
+  'Minimalist Wide-Leg Wool Trouser',
+  'Sovereign Relaxed Linen Pant',
+  'Obsidian Selvedge Straight Jean',
+  'Heritage Double-Pleat Formal Slack',
+  'Vanguard Structured Cargo Trouser',
+  'Studio Cropped Ankle Chino',
+  'Classic Washed Indigo Denim',
+  'Bespoke Drawstring Lounge Trouser',
+];
+
 const WOMEN_LOWERWEAR_NAMES = [
   'Tailored High-Waist Wide Trouser',
   'Pleated Fluid Palazzo Pant',
@@ -168,8 +199,52 @@ async function seedDatabase() {
       sizes.forEach((s, sIdx) => insertSize.run(productId, s, 10 + ((idx + sIdx) % 10)));
     });
 
+    const menTopDir = path.join(PRODUCT_UPLOAD_DIR, 'mens', 'topwear');
+    const menLowDir = path.join(PRODUCT_UPLOAD_DIR, 'mens', 'lowerwear');
+    const menTopFiles = fs.existsSync(menTopDir)
+      ? fs.readdirSync(menTopDir).filter((f) => /\.(jpe?g|png|webp|avif)$/i.test(f)).sort()
+      : [];
+    const menLowFiles = fs.existsSync(menLowDir)
+      ? fs.readdirSync(menLowDir).filter((f) => /\.(jpe?g|png|webp|avif)$/i.test(f)).sort()
+      : [];
+
+    const insertMenProduct = db.prepare(`
+      INSERT INTO products (sku, name, gender, category, price, original_price, description, fabric, color, featured, active)
+      VALUES (?, ?, 'Men', ?, ?, NULL, ?, ?, ?, ?, 1)
+    `);
+
+    menTopFiles.forEach((file, idx) => {
+      const name = MEN_TOPWEAR_NAMES[idx % MEN_TOPWEAR_NAMES.length];
+      const sku = `WN-M-TOP-${String(idx + 1).padStart(3, '0')}`;
+      const price = topPrices[idx % topPrices.length];
+      const color = COLORS[idx % COLORS.length];
+      const featured = idx < 6 ? 1 : 0;
+      const description = `Crafted for modern tailoring, the ${name} elevates WearNova's Men's Topwear edit with breathable structure, reinforced seams, and an effortless all-day drape.`;
+
+      const res = insertMenProduct.run(sku, name, 'Topwear', price, description, '280GSM Organic Cotton & Twill', color, featured);
+      const productId = Number(res.lastInsertRowid);
+      insertImage.run(productId, `/uploads/products/mens/topwear/${file}`);
+      sizes.forEach((s, sIdx) => insertSize.run(productId, s, 10 + ((idx + sIdx) % 10)));
+    });
+
+    menLowFiles.forEach((file, idx) => {
+      const name = MEN_LOWERWEAR_NAMES[idx % MEN_LOWERWEAR_NAMES.length];
+      const sku = `WN-M-LOW-${String(idx + 1).padStart(3, '0')}`;
+      const price = lowPrices[idx % lowPrices.length];
+      const color = COLORS[(idx + 3) % COLORS.length];
+      const featured = idx < 4 ? 1 : 0;
+      const description = `Engineered for sharp everyday comfort, the ${name} from WearNova's Men's Lowerwear line pairs a clean tailored cut with durable all-season fabric.`;
+
+      const res = insertMenProduct.run(sku, name, 'Lowerwear', price, description, 'Stretch Cotton Twill & Denim', color, featured);
+      const productId = Number(res.lastInsertRowid);
+      insertImage.run(productId, `/uploads/products/mens/lowerwear/${file}`);
+      sizes.forEach((s, sIdx) => insertSize.run(productId, s, 10 + ((idx + sIdx) % 10)));
+    });
+
     db.exec('COMMIT');
-    console.log(`Seeded ${topFiles.length} Women Topwear (499/599/699) and ${lowFiles.length} Women Lowerwear (499/599).`);
+    console.log(
+      `Seeded Women (${topFiles.length} Topwear, ${lowFiles.length} Lowerwear) & Men (${menTopFiles.length} Topwear, ${menLowFiles.length} Lowerwear).`
+    );
   } catch (err) {
     db.exec('ROLLBACK');
     throw err;
