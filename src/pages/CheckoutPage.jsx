@@ -462,10 +462,10 @@ export default function CheckoutPage() {
                       </div>
                       <div>
                         <p className="text-sm font-semibold text-[#111111]">
-                          UPI Payment (QR Scan)
+                          Payment via UPI
                         </p>
                         <p className="text-xs text-[#5A5854]">
-                          Pay instantly via GPay, PhonePe, Paytm, or any UPI app
+                          Pay securely with PhonePe, BHIM, GPay, or Paytm
                         </p>
                       </div>
                     </div>
@@ -476,15 +476,26 @@ export default function CheckoutPage() {
 
                   {selectedGatewayMethod === 'upi' && (
                     <div className="mt-5 pt-4 border-t border-[#E7E3DA] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <p className="text-xs text-[#5A5854]">
-                        Click below to open the secure UPI QR popper (3:00 min session).
-                      </p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-[#E7E3DA] text-[11px] font-semibold text-[#5F259F]">
+                          <span className="w-2 h-2 rounded-full bg-[#5F259F]" /> PhonePe
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-[#E7E3DA] text-[11px] font-semibold text-[#00796B]">
+                          <span className="w-2 h-2 rounded-full bg-[#F57C00]" /> BHIM
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-[#E7E3DA] text-[11px] font-semibold text-[#1A73E8]">
+                          <span className="w-2 h-2 rounded-full bg-[#34A853]" /> GPay
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-[#E7E3DA] text-[11px] font-semibold text-[#002970]">
+                          <span className="w-2 h-2 rounded-full bg-[#00BAF2]" /> Paytm
+                        </span>
+                      </div>
                       <button
                         type="button"
                         onClick={openQrPopper}
-                        className="px-6 py-3 bg-[#111111] text-[#FAF9F6] text-xs tracking-[0.18em] uppercase font-medium hover:bg-[#262626] inline-flex items-center justify-center gap-2 shrink-0"
+                        className="px-8 py-3 bg-[#111111] text-[#FAF9F6] text-xs tracking-[0.2em] uppercase font-medium hover:bg-[#262626] inline-flex items-center justify-center gap-2 shrink-0"
                       >
-                        <QrCode size={15} /> Pay via UPI QR ({formatINR(subtotal)})
+                        Pay {formatINR(subtotal)}
                       </button>
                     </div>
                   )}
@@ -527,25 +538,51 @@ export default function CheckoutPage() {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="bg-white border border-[#E7E3DA] p-6 space-y-4 sticky top-24">
-              <h3 className="font-editorial text-xl border-b border-[#E7E3DA] pb-3">
-                Delivering To
-              </h3>
-              <div className="text-xs text-[#5A5854] space-y-1">
-                <p className="text-sm font-semibold text-[#111111]">
-                  {form.fullName} · {form.mobileNumber}
-                </p>
-                <p>
-                  {form.houseNumber}, {form.fullAddress}
-                </p>
-                <p>
-                  {form.city}, {form.state} — {form.pinCode}
-                </p>
-                <p>Landmark: {form.landmark}</p>
+            <div className="space-y-6 sticky top-24">
+              <div className="bg-white border border-[#E7E3DA] p-6 space-y-4">
+                <h3 className="font-editorial text-xl border-b border-[#E7E3DA] pb-3">
+                  Order Summary ({items.length} items)
+                </h3>
+                <div className="divide-y divide-[#E7E3DA] max-h-64 overflow-y-auto">
+                  {items.map((item) => (
+                    <div key={`${item.productId}-${item.size}`} className="py-2.5 flex items-center gap-3">
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        className="w-12 h-14 object-cover border border-[#E7E3DA]"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-medium truncate">{item.name}</p>
+                        <p className="text-[11px] text-[#5A5854]">
+                          Size {item.size} × {item.quantity}
+                        </p>
+                      </div>
+                      <p className="text-xs font-semibold">{formatINR(item.price * item.quantity)}</p>
+                    </div>
+                  ))}
+                </div>
+                <div className="border-t border-[#E7E3DA] pt-3 flex items-center justify-between">
+                  <span className="text-xs uppercase tracking-wider text-[#5A5854]">Payable Amount</span>
+                  <span className="text-xl font-semibold">{formatINR(subtotal)}</span>
+                </div>
               </div>
-              <div className="border-t border-[#E7E3DA] pt-4 flex items-center justify-between">
-                <span className="text-xs uppercase tracking-wider text-[#5A5854]">Payable Amount</span>
-                <span className="text-xl font-semibold">{formatINR(subtotal)}</span>
+
+              <div className="bg-white border border-[#E7E3DA] p-6 space-y-3">
+                <h3 className="font-editorial text-xl border-b border-[#E7E3DA] pb-2.5">
+                  Delivering To
+                </h3>
+                <div className="text-xs text-[#5A5854] space-y-1">
+                  <p className="text-sm font-semibold text-[#111111]">
+                    {form.fullName} · {form.mobileNumber}
+                  </p>
+                  <p>
+                    {form.houseNumber}, {form.fullAddress}
+                  </p>
+                  <p>
+                    {form.city}, {form.state} — {form.pinCode}
+                  </p>
+                  <p>Landmark: {form.landmark}</p>
+                </div>
               </div>
             </div>
           </div>
