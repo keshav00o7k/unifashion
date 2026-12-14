@@ -121,8 +121,15 @@ async function seedDatabase() {
   }
 
   // 2. Seed UPI QR & Store Settings
-  const qrFilePath = path.join(QR_UPLOAD_DIR, 'wearnova-upi-qr.png');
-  if (!fs.existsSync(qrFilePath)) {
+  const existingQrs = fs
+    .readdirSync(QR_UPLOAD_DIR)
+    .filter((f) => /\.(jpe?g|png|webp|avif)$/i.test(f));
+  let qrUrl = '/uploads/qr/wearnova-upi-qr.png';
+  if (existingQrs.length > 0) {
+    const customQr = existingQrs.find((f) => f !== 'wearnova-upi-qr.png') || existingQrs[0];
+    qrUrl = `/uploads/qr/${customQr}`;
+  } else {
+    const qrFilePath = path.join(QR_UPLOAD_DIR, 'wearnova-upi-qr.png');
     const upiUri = 'upi://pay?pa=wearnova@upi&pn=WearNova%20Fashion&cu=INR';
     await QRCode.toFile(qrFilePath, upiUri, {
       width: 420,
@@ -137,7 +144,7 @@ async function seedDatabase() {
   `);
   upsertSetting.run('upi_id', 'wearnova@upi');
   upsertSetting.run('merchant_name', 'WearNova Fashion');
-  upsertSetting.run('upi_qr_url', '/uploads/qr/wearnova-upi-qr.png');
+  upsertSetting.run('upi_qr_url', qrUrl);
 
   // 3. Seed 108 Products (54 Men + 54 Women) if < 100 exist
   const prodCount = db.prepare('SELECT COUNT(*) as c FROM products').get().c;
@@ -158,6 +165,11 @@ async function seedDatabase() {
     INSERT INTO product_sizes (product_id, size, stock)
     VALUES (?, ?, ?)
   `);
+
+  const customProductFiles = fs
+    .readdirSync(PRODUCT_UPLOAD_DIR)
+    .filter((f) => /\.(jpe?g|png|webp|avif)$/i.test(f))
+    .sort();
 
   let index = 0;
   const buildForGender = (gender, categories, nounsMap) => {
@@ -191,18 +203,27 @@ async function seedDatabase() {
         );
         const productId = Number(res.lastInsertRowid);
 
-        // Generate 2 crisp editorial SVG product images per product
-        for (let v = 0; v < 2; v++) {
-          const filename = `${sku.toLowerCase()}-${v + 1}.svg`;
-          const filePath = path.join(PRODUCT_UPLOAD_DIR, filename);
-          if (!fs.existsSync(filePath)) {
-            fs.writeFileSync(
-              filePath,
-              createProductSvg(name, category, gender, palette, v),
-              'utf8'
-            );
+        if (customProductFiles.length > 0) {
+          const primaryFile = customProductFiles[(index - 1) % customProductFiles.length];
+          const secondaryFile = customProductFiles[index % customProductFiles.length];
+          insertImage.run(productId, `/uploads/products/${primaryFile}`, 1, 0);
+          if (secondaryFile !== primaryFile) {
+            insertImage.run(productId, `/uploads/products/${secondaryFile}`, 0, 1);
           }
-          insertImage.run(productId, `/uploads/products/${filename}`, v === 0 ? 1 : 0, v);
+        } else {
+          // Generate 2 crisp editorial SVG product images per product
+          for (let v = 0; v < 2; v++) {
+            const filename = `${sku.toLowerCase()}-${v + 1}.svg`;
+            const filePath = path.join(PRODUCT_UPLOAD_DIR, filename);
+            if (!fs.existsSync(filePath)) {
+              fs.writeFileSync(
+                filePath,
+                createProductSvg(name, category, gender, palette, v),
+                'utf8'
+              );
+            }
+            insertImage.run(productId, `/uploads/products/${filename}`, v === 0 ? 1 : 0, v);
+          }
         }
 
         // Seed stock for S, M, L, XL, XXL
