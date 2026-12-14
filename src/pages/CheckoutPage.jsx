@@ -1,13 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Copy, Check, QrCode, ShieldAlert, Clock, Upload, ArrowRight } from 'lucide-react';
+import { QrCode, ShieldAlert, Clock, Upload, ArrowRight } from 'lucide-react';
 import { apiFetch, formatINR } from '../api';
 import { useCart } from '../context/CartContext';
 
 export default function CheckoutPage() {
   const { items, subtotal, clearCart } = useCart();
   const [storeInfo, setStoreInfo] = useState(null);
-  const [copied, setCopied] = useState(false);
 
   const [form, setForm] = useState({
     fullName: '',
@@ -33,13 +32,6 @@ export default function CheckoutPage() {
 
   const handleChange = (e) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-  };
-
-  const handleCopyUpi = () => {
-    if (!storeInfo?.upiId) return;
-    navigator.clipboard?.writeText(storeInfo.upiId);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
   };
 
   const handleSubmit = async (e) => {
@@ -338,21 +330,6 @@ export default function CheckoutPage() {
                 </div>
               )}
 
-              {storeInfo?.upiId && (
-                <div className="flex items-center justify-center gap-2 pt-1">
-                  <span className="text-xs font-mono bg-white border border-[#D8D2C7] px-3 py-1.5">
-                    {storeInfo.upiId}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleCopyUpi}
-                    className="p-1.5 border border-[#D8D2C7] bg-white hover:border-[#111111]"
-                    title="Copy UPI ID"
-                  >
-                    {copied ? <Check size={14} className="text-green-700" /> : <Copy size={14} />}
-                  </button>
-                </div>
-              )}
               <p className="text-[11px] text-[#5A5854]">
                 Merchant: {storeInfo?.merchantName || 'WearNova Fashion'}
               </p>
