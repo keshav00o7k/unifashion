@@ -5,107 +5,59 @@ const { db } = require('./db');
 const { hashPassword } = require('./auth');
 const { PRODUCT_UPLOAD_DIR, QR_UPLOAD_DIR } = require('./upload');
 
-const MEN_CATEGORIES = [
-  'Outerwear & Coats',
-  'Tailored Shirts',
-  'Essential Tees',
-  'Trousers & Chinos',
-  'Knitwear & Sweaters',
-  'Denim',
+const WOMEN_TOPWEAR_NAMES = [
+  'Atelier Silk Draped Blouse',
+  'Milanese Satin Cowl Top',
+  'Ivory Poplin Tie-Neck Shirt',
+  'Obsidian Ribbed Knit Top',
+  'Sculpted Corset Peplum Top',
+  'Sovereign Organza Sleeve Blouse',
+  'Minimalist Square-Neck Top',
+  'Cashmere-Blend Mock-Neck Top',
+  'Vanguard Asymmetric Wrap Top',
+  'Heritage Pleated Satin Camisole',
+  'Luxe Ruched Jersey Top',
+  'Monolith Halter Neck Blouse',
+  'Noir Velvet Evening Top',
+  'Classic Mandarin Collar Tunic',
+  'Studio Cropped Poplin Shirt',
+  'Bespoke Embroidered Linen Top',
+  'Drape Chiffon Bell-Sleeve Top',
+  'Textured Boucle Crop Top',
+  'Modernist Twist-Front Top',
+  'Signature Lace-Trim Blouse',
+  'Alabaster Satin Bow Top',
+  'Espresso Ribbed Bodysuit',
+  'Olive Relaxed Resort Shirt',
+  'Camel Structured Vest Top',
+  'Midnight Silk Kimono Top',
+  'Pearl-Buttoned Knit Cardigan',
+  'Slanted Shoulder Rib Top',
+  'Fluted Sleeve Studio Blouse',
+  'Tailored Crepe Peplum Top',
 ];
 
-const WOMEN_CATEGORIES = [
-  'Dresses & Silhouettes',
-  'Blazers & Outerwear',
-  'Silk & Satin Tops',
-  'Tailored Trousers',
-  'Knitwear & Cardigans',
-  'Co-ord Sets',
+const WOMEN_LOWERWEAR_NAMES = [
+  'Tailored High-Waist Wide Trouser',
+  'Pleated Fluid Palazzo Pant',
+  'Structured Flare Studio Trouser',
+  'Minimalist Cigarette Ankle Pant',
+  'Belted Paperbag Linen Trouser',
+  'Sovereign Crepe Culotte',
+  'Obsidian Straight-Leg Trouser',
+  'Heritage Double-Pleat Slack',
+  'Ivory Relaxed Drawstring Pant',
+  'Vanguard Cargo Tailored Pant',
+  'Satin Trim Evening Trouser',
+  'Classic High-Rise Bootcut Pant',
+  'Milanese Cropped Tailored Pant',
+  'Bespoke Wide-Leg Chino',
+  'Drape Split-Hem Lounge Pant',
+  'Textured Ribbed Flare Trouser',
+  'Studio Tapered Formal Pant',
 ];
 
-const ADJECTIVES = [
-  'Atelier',
-  'Sovereign',
-  'Milanese',
-  'Noir',
-  'Cashmere-Blend',
-  'Structured',
-  'Minimalist',
-  'Heritage',
-  'Luxe',
-  'Monolith',
-  'Vanguard',
-  'Signature',
-  'Drape',
-  'Textured',
-  'Classic',
-  'Modernist',
-  'Bespoke',
-  'Studio',
-];
-
-const MEN_NOUNS = {
-  'Outerwear & Coats': ['Wool Overcoat', 'Trench Coat', 'Suede Bomber', 'Double-Breasted Blazer', 'Field Jacket', 'Merino Topcoat', 'Cropped Harrington', 'Cashmere Peacoat', 'Linen Chore Coat'],
-  'Tailored Shirts': ['Oxford Dress Shirt', 'Poplin Mandarin Shirt', 'Silk-Blend Camp Shirt', 'Twill Overshirt', 'Pleated Evening Shirt', 'Linen Resort Shirt', 'Brushed Flannel Shirt', 'Striped Atelier Shirt', 'Crisp Poplin Shirt'],
-  'Essential Tees': ['Heavyweight Crew Tee', 'Supima Mock-Neck Tee', 'Relaxed Drop Tee', 'Ribbed Henley Tee', 'Mercerized Polo', 'Longline Studio Tee', 'Pima Cotton Tee', 'Boxy Pocket Tee', 'Seamless Knit Tee'],
-  'Trousers & Chinos': ['Pleated Wool Trouser', 'Tapered Chino', 'Wide-Leg Tailored Pant', 'Drawstring Linen Trouser', 'Cropped Ankle Trouser', 'Flannel Suit Trouser', 'Structured Cargo Pant', 'Double-Pleat Slack', 'Twill Studio Pant'],
-  'Knitwear & Sweaters': ['Merino Turtleneck', 'Cable-Knit Crewneck', 'Cashmere Cardigan', 'Ribbed Quarter-Zip', 'Waffle-Knit Pullover', 'Mock-Neck Sweater', 'Fine-Gauge Knit Polo', 'Alpaca Blend Jumper', 'Textured Vest Knit'],
-  'Denim': ['Selvedge Straight Jean', 'Relaxed Indigo Denim', 'Washed Charcoal Jean', 'Raw Japanese Denim', 'Tapered Noir Jean', 'Ecru Carpenter Jean', 'Vintage Wash Denim', 'Tailored Dark Jean', 'Slim Studio Jean'],
-};
-
-const WOMEN_NOUNS = {
-  'Dresses & Silhouettes': ['Bias-Cut Silk Dress', 'Draped Midi Dress', 'Sculpted Column Gown', 'Pleated Shirt Dress', 'Satin Slip Dress', 'Belted Wrap Dress', 'Ribbed Knit Midi', 'Asymmetric Evening Dress', 'Linen Maxi Dress'],
-  'Blazers & Outerwear': ['Oversized Wool Blazer', 'Belted Trench Coat', 'Cropped Tweed Jacket', 'Double-Breasted Coat', 'Satin Lapel Tuxedo Blazer', 'Cashmere Wrap Coat', 'Structured Cape Coat', 'Relaxed Linen Blazer', 'Shearling Collar Coat'],
-  'Silk & Satin Tops': ['Charmeuse Cowl Blouse', 'Tie-Neck Silk Shirt', 'Draped Satin Camisole', 'Poplin Puff-Sleeve Top', 'Asymmetric Knit Top', 'Organza Layer Blouse', 'Ribbed Bodysuit', 'Mandarin Silk Tunic', 'Sculpted Bustier Top'],
-  'Tailored Trousers': ['High-Waist Wide Trouser', 'Pleated Palazzo Pant', 'Cigarette Ankle Trouser', 'Belted Paperbag Pant', 'Fluid Crepe Trouser', 'Satin Evening Pant', 'Tailored Culotte', 'Structured Flare Pant', 'Linen Wide-Leg Pant'],
-  'Knitwear & Cardigans': ['Cashmere Wrap Cardigan', 'Mohair Cropped Sweater', 'Ribbed Turtleneck Knit', 'Off-Shoulder Merino Top', 'Pointelle Knit Pullover', 'Longline Duster Cardigan', 'Cable-Knit Bolero', 'Fine Silk-Knit Tee', 'Buttoned Studio Cardigan'],
-  'Co-ord Sets': ['Linen Blazer & Trouser Set', 'Ribbed Lounge Co-ord', 'Satin Skirt & Top Set', 'Tailored Vest & Pant Set', 'Knit Midi Co-ord', 'Poplin Resort Set', 'Cropped Jacket & Skirt Set', 'Crepe Studio Co-ord', 'Silk Evening Set'],
-};
-
-const PALETTES = [
-  { name: 'Obsidian', bg: '#161618', accent: '#C8A97E', fg: '#F4F1EA' },
-  { name: 'Alabaster', bg: '#EFECE6', accent: '#23201E', fg: '#1A1A1A' },
-  { name: 'Camel', bg: '#C6A67D', accent: '#1F1B18', fg: '#FAF7F2' },
-  { name: 'Slate', bg: '#374151', accent: '#E5D3B3', fg: '#F9FAFB' },
-  { name: 'Espresso', bg: '#3B2B23', accent: '#D9C3A3', fg: '#FAF6F0' },
-  { name: 'Olive', bg: '#4A5240', accent: '#E8E0D0', fg: '#F7F5F0' },
-  { name: 'Ivory', bg: '#E6DFD3', accent: '#5A4634', fg: '#1C1917' },
-  { name: 'Midnight', bg: '#1B2436', accent: '#D4B483', fg: '#F3F4F6' },
-];
-
-const FABRICS = [
-  '100% Italian Merino Wool',
-  'Mulberry Grade-6A Silk',
-  'Heavyweight 280GSM Organic Cotton',
-  'Japanese Selvedge Twill',
-  'Cashmere & Virgin Wool Blend',
-  'Belgian Flax Linen',
-  'Tencel Lyocell & Cotton',
-  'Structured Double-Weave Crepe',
-];
-
-function createProductSvg(title, category, gender, palette, variantIndex) {
-  const isAlt = variantIndex === 1;
-  const bg = isAlt ? palette.accent : palette.bg;
-  const fg = isAlt ? palette.bg : palette.fg;
-  const stroke = isAlt ? palette.bg : palette.accent;
-  const silhouette =
-    gender === 'Women'
-      ? `<path d="M240,150 L290,130 L340,150 L360,260 L330,265 L320,210 L335,510 L245,510 L260,210 L250,265 L220,260 Z" fill="none" stroke="${stroke}" stroke-width="2.5"/>`
-      : `<path d="M225,155 L290,130 L355,155 L380,275 L345,285 L335,215 L335,495 L245,495 L245,215 L235,285 L200,275 Z" fill="none" stroke="${stroke}" stroke-width="2.5"/>`;
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 720" width="580" height="720">
-  <rect width="580" height="720" fill="${bg}"/>
-  <rect x="24" y="24" width="532" height="672" fill="none" stroke="${stroke}" stroke-opacity="0.32" stroke-width="1"/>
-  <text x="48" y="68" font-family="Georgia, serif" font-size="16" letter-spacing="4" fill="${fg}" fill-opacity="0.75">WEARNOVA ATELIER</text>
-  <text x="532" y="68" text-anchor="end" font-family="sans-serif" font-size="12" letter-spacing="2" fill="${fg}" fill-opacity="0.6">${gender.toUpperCase()} · ${isAlt ? 'DETAIL' : 'LOOK'}</text>
-  ${silhouette}
-  <circle cx="290" cy="310" r="95" fill="${stroke}" fill-opacity="0.06"/>
-  <text x="48" y="615" font-family="Georgia, serif" font-size="22" fill="${fg}">${title.replace(/&/g, '&amp;')}</text>
-  <text x="48" y="646" font-family="sans-serif" font-size="13" letter-spacing="2" fill="${fg}" fill-opacity="0.65">${category.toUpperCase()} · ${palette.name.toUpperCase()}</text>
-  <text x="532" y="646" text-anchor="end" font-family="sans-serif" font-size="12" letter-spacing="1.5" fill="${stroke}">S · M · L · XL · XXL</text>
-</svg>`;
-}
+const COLORS = ['Obsidian', 'Alabaster', 'Camel', 'Ivory', 'Espresso', 'Olive', 'Slate', 'Midnight'];
 
 async function seedDatabase() {
   // 1. Seed default Admin
@@ -145,6 +97,82 @@ async function seedDatabase() {
   upsertSetting.run('upi_id', 'wearnova@upi');
   upsertSetting.run('merchant_name', 'WearNova Fashion');
   upsertSetting.run('upi_qr_url', qrUrl);
+
+  // 3. Seed Women's Topwear (499/599/699) & Lowerwear (499/599) ONLY if DB has 0 products
+  const prodCount = db.prepare('SELECT COUNT(*) as c FROM products').get().c;
+  if (prodCount > 0) {
+    console.log(`Database already has ${prodCount} products. Skipping product seed.`);
+    return;
+  }
+
+  const topDir = path.join(PRODUCT_UPLOAD_DIR, 'women', 'topwaer');
+  const lowDir = path.join(PRODUCT_UPLOAD_DIR, 'women', 'lowerwaer');
+
+  const topFiles = fs.existsSync(topDir)
+    ? fs.readdirSync(topDir).filter((f) => /\.(jpe?g|png|webp|avif)$/i.test(f)).sort()
+    : [];
+  const lowFiles = fs.existsSync(lowDir)
+    ? fs.readdirSync(lowDir).filter((f) => /\.(jpe?g|png|webp|avif)$/i.test(f)).sort()
+    : [];
+
+  if (topFiles.length === 0 && lowFiles.length === 0) {
+    console.log('No women product images found to seed.');
+    return;
+  }
+
+  const insertProduct = db.prepare(`
+    INSERT INTO products (sku, name, gender, category, price, original_price, description, fabric, color, featured, active)
+    VALUES (?, ?, 'Women', ?, ?, NULL, ?, ?, ?, ?, 1)
+  `);
+  const insertImage = db.prepare(`
+    INSERT INTO product_images (product_id, image_url, is_primary, sort_order)
+    VALUES (?, ?, 1, 0)
+  `);
+  const insertSize = db.prepare(`
+    INSERT INTO product_sizes (product_id, size, stock)
+    VALUES (?, ?, ?)
+  `);
+
+  const topPrices = [499, 599, 699];
+  const lowPrices = [499, 599];
+  const sizes = ['S', 'M', 'L', 'XL', 'XXL'];
+
+  db.exec('BEGIN');
+  try {
+    topFiles.forEach((file, idx) => {
+      const name = WOMEN_TOPWEAR_NAMES[idx % WOMEN_TOPWEAR_NAMES.length];
+      const sku = `WN-W-TOP-${String(idx + 1).padStart(3, '0')}`;
+      const price = topPrices[idx % topPrices.length];
+      const color = COLORS[idx % COLORS.length];
+      const featured = idx < 8 ? 1 : 0;
+      const description = `${name} from WearNova's Women's Topwear collection. Tailored for effortless everyday elegance and all-season comfort.`;
+
+      const res = insertProduct.run(sku, name, 'Topwear', price, description, 'Premium Cotton & Silk Blend', color, featured);
+      const productId = Number(res.lastInsertRowid);
+      insertImage.run(productId, `/uploads/products/women/topwaer/${file}`);
+      sizes.forEach((s, sIdx) => insertSize.run(productId, s, 10 + ((idx + sIdx) % 10)));
+    });
+
+    lowFiles.forEach((file, idx) => {
+      const name = WOMEN_LOWERWEAR_NAMES[idx % WOMEN_LOWERWEAR_NAMES.length];
+      const sku = `WN-W-LOW-${String(idx + 1).padStart(3, '0')}`;
+      const price = lowPrices[idx % lowPrices.length];
+      const color = COLORS[(idx + 2) % COLORS.length];
+      const featured = idx < 4 ? 1 : 0;
+      const description = `${name} from WearNova's Women's Lowerwear collection. Designed with a flattering high-rise silhouette and breathable drape.`;
+
+      const res = insertProduct.run(sku, name, 'Lowerwear', price, description, 'Structured Crepe & Cotton Twill', color, featured);
+      const productId = Number(res.lastInsertRowid);
+      insertImage.run(productId, `/uploads/products/women/lowerwaer/${file}`);
+      sizes.forEach((s, sIdx) => insertSize.run(productId, s, 10 + ((idx + sIdx) % 10)));
+    });
+
+    db.exec('COMMIT');
+    console.log(`Seeded ${topFiles.length} Women Topwear (499/599/699) and ${lowFiles.length} Women Lowerwear (499/599).`);
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
 }
 
 if (require.main === module) {
@@ -157,4 +185,3 @@ if (require.main === module) {
 }
 
 module.exports = { seedDatabase };
-
