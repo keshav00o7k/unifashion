@@ -108,6 +108,23 @@ export default function CheckoutPage() {
     setQrModalOpen(true);
   };
 
+  const getUpiDeepLink = (app) => {
+    const pa = encodeURIComponent(storeInfo?.upiId || 'wearnova@upi');
+    const pn = encodeURIComponent(storeInfo?.merchantName || 'WearNova Fashion');
+    const am = encodeURIComponent(String(subtotal));
+    const tn = encodeURIComponent('WearNova Order Payment');
+    const params = `pa=${pa}&pn=${pn}&am=${am}&cu=INR&tn=${tn}`;
+    if (app === 'phonepe') return `phonepe://pay?${params}`;
+    if (app === 'gpay') return `tez://upi/pay?${params}`;
+    if (app === 'paytm') return `paytmmp://pay?${params}`;
+    return `upi://pay?${params}`;
+  };
+
+  const handleUpiAppClick = (app) => {
+    openQrPopper();
+    window.location.href = getUpiDeepLink(app);
+  };
+
   const handleSubmitOrder = async (e) => {
     e.preventDefault();
     if (secondsLeft <= 0) {
@@ -471,18 +488,34 @@ export default function CheckoutPage() {
                   {selectedGatewayMethod === 'upi' && (
                     <div className="mt-5 pt-4 border-t border-[#E7E3DA] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-[#E7E3DA] text-[11px] font-semibold text-[#5F259F]">
+                        <button
+                          type="button"
+                          onClick={() => handleUpiAppClick('phonepe')}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white border border-[#E7E3DA] hover:border-[#5F259F] text-[11px] font-semibold text-[#5F259F] transition-colors cursor-pointer"
+                        >
                           <span className="w-2 h-2 rounded-full bg-[#5F259F]" /> PhonePe
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-[#E7E3DA] text-[11px] font-semibold text-[#00796B]">
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleUpiAppClick('bhim')}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white border border-[#E7E3DA] hover:border-[#00796B] text-[11px] font-semibold text-[#00796B] transition-colors cursor-pointer"
+                        >
                           <span className="w-2 h-2 rounded-full bg-[#F57C00]" /> BHIM
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-[#E7E3DA] text-[11px] font-semibold text-[#1A73E8]">
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleUpiAppClick('gpay')}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white border border-[#E7E3DA] hover:border-[#1A73E8] text-[11px] font-semibold text-[#1A73E8] transition-colors cursor-pointer"
+                        >
                           <span className="w-2 h-2 rounded-full bg-[#34A853]" /> GPay
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-[#E7E3DA] text-[11px] font-semibold text-[#002970]">
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleUpiAppClick('paytm')}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white border border-[#E7E3DA] hover:border-[#002970] text-[11px] font-semibold text-[#002970] transition-colors cursor-pointer"
+                        >
                           <span className="w-2 h-2 rounded-full bg-[#00BAF2]" /> Paytm
-                        </span>
+                        </button>
                       </div>
                       <button
                         type="button"
@@ -648,8 +681,34 @@ export default function CheckoutPage() {
                     </div>
                   )}
                   <p className="text-[11px] text-[#5A5854]">
-                    Scan QR with any UPI app and pay exact amount <strong>{formatINR(subtotal)}</strong>
+                    Scan QR or tap an app below to pay <strong>{formatINR(subtotal)}</strong>
                   </p>
+                  <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                    <a
+                      href={getUpiDeepLink('phonepe')}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-[#E7E3DA] hover:border-[#5F259F] text-[11px] font-semibold text-[#5F259F]"
+                    >
+                      <span className="w-2 h-2 rounded-full bg-[#5F259F]" /> PhonePe
+                    </a>
+                    <a
+                      href={getUpiDeepLink('bhim')}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-[#E7E3DA] hover:border-[#00796B] text-[11px] font-semibold text-[#00796B]"
+                    >
+                      <span className="w-2 h-2 rounded-full bg-[#F57C00]" /> BHIM
+                    </a>
+                    <a
+                      href={getUpiDeepLink('gpay')}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-[#E7E3DA] hover:border-[#1A73E8] text-[11px] font-semibold text-[#1A73E8]"
+                    >
+                      <span className="w-2 h-2 rounded-full bg-[#34A853]" /> GPay
+                    </a>
+                    <a
+                      href={getUpiDeepLink('paytm')}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-[#E7E3DA] hover:border-[#002970] text-[11px] font-semibold text-[#002970]"
+                    >
+                      <span className="w-2 h-2 rounded-full bg-[#00BAF2]" /> Paytm
+                    </a>
+                  </div>
                 </div>
 
                 <div>
