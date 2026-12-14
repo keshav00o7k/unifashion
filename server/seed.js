@@ -183,9 +183,9 @@ async function seedDatabase() {
         const palette = PALETTES[index % PALETTES.length];
         const fabric = FABRICS[index % FABRICS.length];
         const sku = `WN-${gender === 'Men' ? 'M' : 'W'}-${String(index).padStart(4, '0')}`;
-        const basePrice = 1799 + ((index * 350) % 6200);
-        const price = Math.round(basePrice / 100) * 100 - 1; // e.g., 2499, 3899
-        const originalPrice = index % 3 === 0 ? price + 900 : null;
+        const priceOptions = [499, 599, 699];
+        const price = priceOptions[(index - 1) % priceOptions.length];
+        const originalPrice = null;
         const featured = index <= 12 || (index >= 55 && index <= 66) ? 1 : 0;
         const description = `Crafted in ${fabric.toLowerCase()}, the ${name} exemplifies WearNova's contemporary ${gender.toLowerCase()}'s ${category.toLowerCase()} line. Designed for an effortless tailored drape with reinforced seams and breathable all-season comfort.`;
 
@@ -205,25 +205,18 @@ async function seedDatabase() {
 
         if (customProductFiles.length > 0) {
           const primaryFile = customProductFiles[(index - 1) % customProductFiles.length];
-          const secondaryFile = customProductFiles[index % customProductFiles.length];
           insertImage.run(productId, `/uploads/products/${primaryFile}`, 1, 0);
-          if (secondaryFile !== primaryFile) {
-            insertImage.run(productId, `/uploads/products/${secondaryFile}`, 0, 1);
-          }
         } else {
-          // Generate 2 crisp editorial SVG product images per product
-          for (let v = 0; v < 2; v++) {
-            const filename = `${sku.toLowerCase()}-${v + 1}.svg`;
-            const filePath = path.join(PRODUCT_UPLOAD_DIR, filename);
-            if (!fs.existsSync(filePath)) {
-              fs.writeFileSync(
-                filePath,
-                createProductSvg(name, category, gender, palette, v),
-                'utf8'
-              );
-            }
-            insertImage.run(productId, `/uploads/products/${filename}`, v === 0 ? 1 : 0, v);
+          const filename = `${sku.toLowerCase()}-1.svg`;
+          const filePath = path.join(PRODUCT_UPLOAD_DIR, filename);
+          if (!fs.existsSync(filePath)) {
+            fs.writeFileSync(
+              filePath,
+              createProductSvg(name, category, gender, palette, 0),
+              'utf8'
+            );
           }
+          insertImage.run(productId, `/uploads/products/${filename}`, 1, 0);
         }
 
         // Seed stock for S, M, L, XL, XXL
