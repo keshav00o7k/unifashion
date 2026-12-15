@@ -244,7 +244,7 @@ const COLLECTIONS = [
     category: 'Hoodies',
     relPath: ['mens', 'topwear', 'hoodies'],
     skuPrefix: 'WN-M-HOD',
-    prices: [499, 599, 699],
+    prices: [599],
     fabric: '380GSM Heavyweight French Terry',
     names: [
       'Atelier Heavyweight Boxy Hoodie',
@@ -268,7 +268,7 @@ const COLLECTIONS = [
     category: 'Sweatshirts',
     relPath: ['mens', 'topwear', 'sweatshirts'],
     skuPrefix: 'WN-M-SWT',
-    prices: [499, 599, 699],
+    prices: [399, 499],
     fabric: '320GSM Loopback Organic Cotton',
     names: [
       'Atelier Crewneck Sweatshirt',
