@@ -4,6 +4,7 @@ import { CartProvider } from './context/CartContext';
 import Navbar from './components/Navbar';
 import CartDrawer from './components/CartDrawer';
 import Footer from './components/Footer';
+import AnalyticsTracker from './components/AnalyticsTracker';
 import HomePage from './pages/HomePage';
 import CatalogPage from './pages/CatalogPage';
 import GenderCategoriesPage from './pages/GenderCategoriesPage';
@@ -17,6 +18,7 @@ export default function App() {
   return (
     <CartProvider>
       <BrowserRouter>
+        <AnalyticsTracker />
         <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#111111]">
           <Navbar />
           <CartDrawer />

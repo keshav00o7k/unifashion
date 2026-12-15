@@ -5,6 +5,7 @@ const { UPLOAD_ROOT } = require('./upload');
 const { seedDatabase } = require('./seed');
 const publicRoutes = require('./routes/public');
 const adminRoutes = require('./routes/admin');
+const analyticsRoutes = require('./routes/analytics');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -18,6 +19,7 @@ app.use('/images', express.static(path.join(__dirname, '..', 'public', 'images')
 
 // API Routes
 app.use('/api', publicRoutes);
+app.use('/api', analyticsRoutes);
 app.use('/api/admin', adminRoutes);
 
 // Error handler for multer / JSON errors

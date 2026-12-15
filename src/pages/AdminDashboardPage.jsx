@@ -13,6 +13,8 @@ import {
   Star,
   X,
   Search,
+  BarChart3,
+  RefreshCw,
 } from 'lucide-react';
 import { apiFetch, formatINR } from '../api';
 
@@ -43,6 +45,10 @@ export default function AdminDashboardPage() {
   // Settings state
   const [settings, setSettings] = useState({ upi_id: '', merchant_name: '', upi_qr_url: '' });
   const [qrFile, setQrFile] = useState(null);
+
+  // Analytics state
+  const [analytics, setAnalytics] = useState(null);
+  const [analyticsLoading, setAnalyticsLoading] = useState(false);
 
   const showToast = (msg) => {
     setToast(msg);
@@ -90,10 +96,19 @@ export default function AdminDashboardPage() {
       .catch(() => {});
   };
 
+  const loadAnalytics = () => {
+    setAnalyticsLoading(true);
+    apiFetch('/api/admin/analytics')
+      .then(setAnalytics)
+      .catch(() => {})
+      .finally(() => setAnalyticsLoading(false));
+  };
+
   useEffect(() => {
     if (!admin) return;
     loadStats();
     loadSettings();
+    loadAnalytics();
   }, [admin]);
 
   useEffect(() => {
@@ -254,6 +269,17 @@ export default function AdminDashboardPage() {
           }`}
         >
           <QrCode size={14} /> UPI QR Settings
+        </button>
+        <button
+          onClick={() => {
+            setTab('analytics');
+            loadAnalytics();
+          }}
+          className={`px-5 py-3 text-xs uppercase tracking-[0.16em] inline-flex items-center gap-2 border-b-2 ${
+            tab === 'analytics' ? 'border-[#111111] font-semibold text-[#111111]' : 'border-transparent text-[#5A5854]'
+          }`}
+        >
+          <BarChart3 size={14} /> Analytics
         </button>
       </div>
 
@@ -500,6 +526,162 @@ export default function AdminDashboardPage() {
                 Next
               </button>
             </div>
+          )}
+        </div>
+      )}
+
+      {/* ANALYTICS TAB */}
+      {tab === 'analytics' && (
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="font-editorial text-2xl">First-Party Storefront Analytics</h2>
+              <p className="text-xs text-[#5A5854]">
+                Private visitor, click, and checkout funnel tracking stored in your own database (no third-party trackers).
+              </p>
+            </div>
+            <button
+              onClick={loadAnalytics}
+              disabled={analyticsLoading}
+              className="px-4 py-2 border border-[#D8D2C7] bg-white text-xs uppercase tracking-wider inline-flex items-center gap-1.5 hover:border-[#111111]"
+            >
+              <RefreshCw size={13} className={analyticsLoading ? 'animate-spin' : ''} /> Refresh
+            </button>
+          </div>
+
+          {analytics && (
+            <>
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                <div className="bg-white border border-[#E7E3DA] p-4">
+                  <p className="text-[10px] uppercase tracking-widest text-[#8E8A82]">Visitors Today</p>
+                  <p className="text-2xl font-semibold mt-1">{analytics.summary.uniqueVisitorsToday}</p>
+                </div>
+                <div className="bg-white border border-[#E7E3DA] p-4">
+                  <p className="text-[10px] uppercase tracking-widest text-[#8E8A82]">Total Visitors</p>
+                  <p className="text-2xl font-semibold mt-1">{analytics.summary.uniqueVisitorsAll}</p>
+                </div>
+                <div className="bg-white border border-[#E7E3DA] p-4">
+                  <p className="text-[10px] uppercase tracking-widest text-[#8E8A82]">Views Today</p>
+                  <p className="text-2xl font-semibold mt-1">{analytics.summary.pageViewsToday}</p>
+                </div>
+                <div className="bg-white border border-[#E7E3DA] p-4">
+                  <p className="text-[10px] uppercase tracking-widest text-[#8E8A82]">Total Page Views</p>
+                  <p className="text-2xl font-semibold mt-1">{analytics.summary.pageViewsAll}</p>
+                </div>
+                <div className="bg-white border border-[#E7E3DA] p-4">
+                  <p className="text-[10px] uppercase tracking-widest text-[#8E8A82]">Total Clicks</p>
+                  <p className="text-2xl font-semibold mt-1">{analytics.summary.totalClicks}</p>
+                </div>
+              </div>
+
+              {/* Conversion Funnel */}
+              <div className="bg-white border border-[#E7E3DA] p-6 space-y-3">
+                <h3 className="font-editorial text-xl">Visitor Conversion Funnel</h3>
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
+                  {[
+                    ['Visited Site', analytics.funnel.visitors],
+                    ['Viewed Product', analytics.funnel.productViews],
+                    ['Added to Bag', analytics.funnel.addToCartClicks],
+                    ['Reached Checkout', analytics.funnel.checkoutVisits],
+                    ['Orders Submitted', analytics.funnel.ordersSubmitted],
+                  ].map(([label, val]) => (
+                    <div key={label} className="bg-[#FAF9F6] border border-[#E7E3DA] p-3">
+                      <p className="text-[10px] uppercase tracking-wider text-[#5A5854]">{label}</p>
+                      <p className="text-xl font-semibold mt-1">{val}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Top Pages & Top Clicks */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="bg-white border border-[#E7E3DA] p-6 space-y-3">
+                  <h3 className="font-editorial text-xl border-b border-[#E7E3DA] pb-2">
+                    Most Visited Pages
+                  </h3>
+                  {analytics.topPages.length === 0 ? (
+                    <p className="text-xs text-[#8E8A82]">No page visits recorded yet.</p>
+                  ) : (
+                    <div className="divide-y divide-[#E7E3DA] text-xs">
+                      {analytics.topPages.map((p) => (
+                        <div key={p.path} className="py-2 flex items-center justify-between gap-3">
+                          <span className="font-mono truncate">{p.path}</span>
+                          <span className="text-[#5A5854] shrink-0">
+                            <strong>{p.views}</strong> views ({p.visitors} visitors)
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="bg-white border border-[#E7E3DA] p-6 space-y-3">
+                  <h3 className="font-editorial text-xl border-b border-[#E7E3DA] pb-2">
+                    Most Clicked Links &amp; Buttons
+                  </h3>
+                  {analytics.topClicks.length === 0 ? (
+                    <p className="text-xs text-[#8E8A82]">No clicks recorded yet.</p>
+                  ) : (
+                    <div className="divide-y divide-[#E7E3DA] text-xs">
+                      {analytics.topClicks.map((c, idx) => (
+                        <div key={idx} className="py-2 flex items-center justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="font-medium truncate">{c.target}</p>
+                            <p className="text-[10px] text-[#8E8A82] font-mono truncate">{c.path}</p>
+                          </div>
+                          <span className="font-semibold shrink-0">{c.clicks} clicks</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Recent Activity */}
+              <div className="bg-white border border-[#E7E3DA] p-6 space-y-3">
+                <h3 className="font-editorial text-xl border-b border-[#E7E3DA] pb-2">
+                  Recent Visitor Activity
+                </h3>
+                {analytics.recentEvents.length === 0 ? (
+                  <p className="text-xs text-[#8E8A82]">No activity yet.</p>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-[#FAF9F6] text-[10px] uppercase tracking-wider text-[#5A5854]">
+                        <tr>
+                          <th className="p-2">Time</th>
+                          <th className="p-2">Type</th>
+                          <th className="p-2">Page</th>
+                          <th className="p-2">Clicked / Title</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#E7E3DA]">
+                        {analytics.recentEvents.map((ev) => (
+                          <tr key={ev.id}>
+                            <td className="p-2 font-mono text-[10px] text-[#8E8A82] whitespace-nowrap">
+                              {ev.created_at}
+                            </td>
+                            <td className="p-2">
+                              <span
+                                className={`px-2 py-0.5 text-[10px] uppercase ${
+                                  ev.event_type === 'click'
+                                    ? 'bg-amber-50 text-amber-900'
+                                    : 'bg-emerald-50 text-emerald-800'
+                                }`}
+                              >
+                                {ev.event_type}
+                              </span>
+                            </td>
+                            <td className="p-2 font-mono text-[11px]">{ev.path}</td>
+                            <td className="p-2 truncate max-w-xs">{ev.label || '—'}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </>
           )}
         </div>
       )}

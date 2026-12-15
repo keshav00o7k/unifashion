@@ -107,6 +107,19 @@ function initSchema() {
       quantity INTEGER NOT NULL,
       unit_price INTEGER NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS analytics_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      session_id TEXT NOT NULL,
+      event_type TEXT NOT NULL,
+      path TEXT NOT NULL,
+      label TEXT,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_analytics_type ON analytics_events(event_type);
+    CREATE INDEX IF NOT EXISTS idx_analytics_session ON analytics_events(session_id);
+    CREATE INDEX IF NOT EXISTS idx_analytics_created ON analytics_events(created_at);
   `);
 }
 
