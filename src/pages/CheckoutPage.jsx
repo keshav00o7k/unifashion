@@ -10,7 +10,6 @@ import {
   Smartphone,
   X,
   RefreshCw,
-  Download,
 } from 'lucide-react';
 import { apiFetch, formatINR } from '../api';
 import { useCart } from '../context/CartContext';
@@ -109,18 +108,22 @@ export default function CheckoutPage() {
     setQrModalOpen(true);
   };
 
-  const getUpiDeepLink = () => {
+  const getUpiDeepLink = (app) => {
     const pa = encodeURIComponent(storeInfo?.upiId || 'divyadav@fam');
     const pn = encodeURIComponent(storeInfo?.merchantName || 'WearNova Fashion');
     const am = encodeURIComponent(String(subtotal));
     const tr = encodeURIComponent(`WN${Date.now()}`);
     const tn = encodeURIComponent('WearNova Order');
-    return `upi://pay?pa=${pa}&pn=${pn}&am=${am}&cu=INR&tr=${tr}&tn=${tn}`;
+    const params = `pa=${pa}&pn=${pn}&am=${am}&cu=INR&tr=${tr}&tn=${tn}`;
+    if (app === 'phonepe') return `phonepe://pay?${params}`;
+    if (app === 'gpay') return `tez://upi/pay?${params}`;
+    if (app === 'paytm') return `paytmmp://pay?${params}`;
+    return `upi://pay?${params}`;
   };
 
-  const handleUpiAppClick = () => {
+  const handleUpiAppClick = (app) => {
     openQrPopper();
-    window.location.href = getUpiDeepLink();
+    window.location.href = getUpiDeepLink(app);
   };
 
   const handleSubmitOrder = async (e) => {
@@ -679,27 +682,7 @@ export default function CheckoutPage() {
                     </div>
                   )}
                   <p className="text-[11px] text-[#5A5854]">
-                    Scan QR or download &amp; scan from Gallery to pay <strong>{formatINR(subtotal)}</strong>
-                  </p>
-                  <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                    {storeInfo?.upiQrUrl && (
-                      <a
-                        href={storeInfo.upiQrUrl}
-                        download="wearnova-upi-qr.jpeg"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#111111] text-[#FAF9F6] text-[11px] font-medium uppercase tracking-wider hover:bg-[#262626]"
-                      >
-                        <Download size={12} /> Download QR
-                      </a>
-                    )}
-                    <a
-                      href={getUpiDeepLink()}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white border border-[#E7E3DA] hover:border-[#111111] text-[11px] font-semibold text-[#111111]"
-                    >
-                      Open UPI App
-                    </a>
-                  </div>
-                  <p className="text-[10px] text-[#8E8A82]">
-                    Tip: On mobile, if direct app redirect asks to retry, download/screenshot the QR and scan from Gallery in Paytm, PhonePe, or GPay.
+                    Scan QR with any UPI app and pay exact amount <strong>{formatINR(subtotal)}</strong>
                   </p>
                 </div>
 
